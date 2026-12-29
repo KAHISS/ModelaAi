@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    image: model-ai:latest
+    # Chaves de API opcionais; veja .env.example.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 3000 # porta interna; a PORT do .env só muda a publicada abaixo
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # para usar o Ollama desta máquina
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
