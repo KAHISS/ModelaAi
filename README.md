@@ -74,6 +74,21 @@ npm run typecheck
 - **Físico:** SQL para PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite e ANSI.
 - **Arquivos:** abre `.brM3` do brModelo 3.x (conceitual e lógico), salva em JSON e exporta PNG, SVG e SQL.
 
+## Stack
+
+| Parte | Tecnologias |
+| --- | --- |
+| Interface | React 19, TypeScript 7, CSS puro e diagramas em SVG |
+| Servidor | Next.js 16 (App Router) sobre Node.js 24 |
+| Estado | Zustand 5, com salvamento no `localStorage` |
+| IA | SDKs oficiais da Anthropic, da OpenAI e do Google Gemini; Model Context Protocol (MCP) |
+| Validação de dados | Zod 4 |
+| Desktop | Electron 45 e electron-builder |
+| Testes | Vitest 5 |
+| Contêiner | Docker e Docker Compose, com imagem Node.js Alpine |
+
+O projeto não usa banco de dados próprio: ele gera o SQL para você executar no seu.
+
 ## Gerar o modelo a partir de regras
 
 1. No painel lateral, abra **Regras** e adicione as regras de negócio (uma por vez, colando uma lista ou um texto corrido de até 30.000 caracteres).
