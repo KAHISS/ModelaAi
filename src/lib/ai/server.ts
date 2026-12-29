@@ -28,9 +28,9 @@ No modelo lógico: N:N vira tabela com chave primária composta pelas chaves est
 
 Envie o modelo completo em uma única chamada da ferramenta. Se ela apontar erros, corrija todos e chame de novo com o modelo completo.`;
 
-/** Servidor MCP do modelador. `deliver` recebe cada modelo válido e devolve o texto de resposta à IA. */
+/** Servidor MCP do ModelaAi. `deliver` recebe cada modelo válido e devolve o texto de resposta à IA. */
 export function createModelServer(deliver: (d: Draft) => string): McpServer {
-  const server = new McpServer({ name: "modelador", title: "Modelador de banco de dados", version: "1.0.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "modelaai", title: "ModelaAi", version: "1.0.0" }, { instructions: INSTRUCTIONS });
   const reply = <T>({ model, errors }: Built<T>, ok: (model: T) => string) => errors.length
     ? { isError: true, content: [{ type: "text" as const, text: `O modelo não foi criado. Corrija e envie de novo, completo:\n${errors.map((e) => `- ${e}`).join("\n")}` }] }
     : { content: [{ type: "text" as const, text: ok(model) }] };

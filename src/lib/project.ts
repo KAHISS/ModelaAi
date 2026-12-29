@@ -20,8 +20,8 @@ const bit = (v: unknown): 0 | 1 => (v === 1 ? 1 : 0);
 export function parseProject(json: string): Project {
   let raw: Raw;
   try { raw = obj(JSON.parse(json)); } catch { throw new Error("O arquivo não é um projeto válido."); }
-  if (raw.format !== "model-ai") throw new Error("O arquivo não é um projeto deste modelador.");
-  if (n(raw.version) > 1) throw new Error("O projeto foi salvo por uma versão mais nova do modelador.");
+  if (raw.format !== "model-ai") throw new Error("O arquivo não é um projeto do ModelaAi.");
+  if (n(raw.version) > 1) throw new Error("O projeto foi salvo por uma versão mais nova do ModelaAi.");
   const base = newProject(s(raw.name, "Sem título"));
   const ph = obj(raw.physical);
   return {

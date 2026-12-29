@@ -1,8 +1,8 @@
 {
-  "name": "model-ai",
+  "name": "modelaai",
   "version": "1.0.0",
   "private": true,
-  "description": "Modelador de banco de dados (conceitual, lógico e físico) inspirado no brModelo",
+  "description": "ModelaAi: modelador de banco de dados (conceitual, lógico e físico) inspirado no brModelo",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

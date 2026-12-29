@@ -21,7 +21,7 @@ export default function Editor() {
   useEffect(() => startAutosave(), []);
   useEffect(() => { void A.openSharedDraft(); A.listenDesktop(); }, []);
   useEffect(() => { document.documentElement.dataset.theme = prefs.theme; }, [prefs.theme]);
-  useEffect(() => { document.title = `${project.name || "Sem título"} · Modelador de banco de dados`; }, [project.name]);
+  useEffect(() => { document.title = `${project.name || "Sem título"} · ModelaAi`; }, [project.name]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

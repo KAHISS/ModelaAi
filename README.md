@@ -1,6 +1,6 @@
-# Modelador de banco de dados
+# ModelaAi
 
-Aplicação web para modelar bancos de dados nos níveis **conceitual**, **lógico** e **físico**, inspirada no brModelo 3.2.0. Feita com Next.js, React e TypeScript.
+Modelador de banco de dados: aplicação web e de desktop para modelar bancos de dados nos níveis **conceitual**, **lógico** e **físico**, inspirada no brModelo 3.2.0. Feita com Next.js, React e TypeScript.
 
 ## Como rodar
 
@@ -34,17 +34,18 @@ Versão para Windows e Linux (64 bits), feita com Electron. Traz tudo dentro: n�
 
 | Sistema | Arquivo em `desktop/dist/` | Como instalar |
 | --- | --- | --- |
-| Windows 10 ou mais novo | `modelador-1.0.2-instalador.exe` | Execute o arquivo |
-| Fedora e outros com `dnf` | `modelador-1.0.2-x86_64.rpm` | `sudo dnf install ./modelador-1.0.2-x86_64.rpm` |
-| Debian e Ubuntu | `modelador-1.0.2-amd64.deb` | `sudo apt install ./modelador-1.0.2-amd64.deb` |
+| Windows 10 ou mais novo | `modelaai-1.1.0-instalador.exe` | Execute o arquivo |
+| Fedora e outros com `dnf` | `modelaai-1.1.0-x86_64.rpm` | `sudo dnf install ./modelaai-1.1.0-x86_64.rpm` |
+| Debian e Ubuntu | `modelaai-1.1.0-amd64.deb` | `sudo apt install ./modelaai-1.1.0-amd64.deb` |
 
 Os instaladores não têm assinatura digital. Por isso o Windows mostra o aviso do SmartScreen (**Mais informações > Executar assim mesmo**) e `rpm -i` recusa o pacote; use `dnf`.
 
 - **Arquivos:** os projetos são salvos como `.mdai`. Arquivos `.mdai` e `.brM3` abrem com dois cliques.
+- **Quem usava o Modelador, nome antigo do aplicativo:** o ModelaAi o substitui e, na primeira abertura, traz o projeto em andamento e as chaves.
 - **Modelos do navegador:** o aplicativo guarda os próprios dados. Para levar um modelo, use **Arquivo > Salvar projeto** no navegador e abra o arquivo no aplicativo.
 - **MCP:** com o aplicativo aberto, o endereço é `http://127.0.0.1:23710/api/mcp`, acessível só no próprio computador. O modelo criado aparece direto na janela.
-- **Provedor compatível (Ollama, OpenRouter…):** informe o endereço em **Configurar**. Ele é gravado como `COMPATIBLE_BASE_URL` no `modelador.env` e vale na hora.
-- **Chaves:** informe na tela ou crie o arquivo `modelador.env` em `~/.config/Modelador/` (Linux) ou `%APPDATA%\Modelador\` (Windows), com as mesmas variáveis do `.env`.
+- **Provedor compatível (Ollama, OpenRouter…):** informe o endereço em **Configurar**. Ele é gravado como `COMPATIBLE_BASE_URL` no `modelaai.env` e vale na hora.
+- **Chaves:** informe na tela ou crie o arquivo `modelaai.env` em `~/.config/ModelaAi/` (Linux) ou `%APPDATA%\ModelaAi\` (Windows), com as mesmas variáveis do `.env`.
 
 Para gerar os instaladores de novo:
 
@@ -95,13 +96,13 @@ O projeto não usa banco de dados próprio: ele gera o SQL para você executar n
 2. Em **Configurar**, escolha o provedor e informe a chave de API.
 3. Escolha **conceitual** ou **lógico** e clique em **Gerar modelo**.
 
-O modelador tem um servidor MCP com as ferramentas `criar_modelo_conceitual` e `criar_modelo_logico`. O botão conecta o provedor a ele: a IA chama a ferramenta, que confere o modelo e devolve os erros para correção antes de desenhar.
+O ModelaAi tem um servidor MCP com as ferramentas `criar_modelo_conceitual` e `criar_modelo_logico`. O botão conecta o provedor a ele: a IA chama a ferramenta, que confere o modelo e devolve os erros para correção antes de desenhar.
 
 ### Chaves
 
 | Onde | Como |
 | --- | --- |
-| Na tela | Fica só no navegador e vai ao servidor do modelador a cada geração. Nunca entra no arquivo do projeto. |
+| Na tela | Fica só no navegador e vai ao servidor do ModelaAi a cada geração. Nunca entra no arquivo do projeto. |
 | No servidor | Crie um arquivo `.env` com `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` ou, para um provedor compatível, `COMPATIBLE_API_KEY` e `COMPATIBLE_BASE_URL`. Quem acessar a página usa essa chave, então não exponha a porta fora da sua rede. |
 
 Em desenvolvimento, o Claude também funciona sem chave: `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`
@@ -109,10 +110,10 @@ Em desenvolvimento, o Claude também funciona sem chave: `ant auth login   # or 
 ### Sem chave, por um cliente MCP
 
 ```bash
-claude mcp add --transport http modelador http://localhost:3000/api/mcp
+claude mcp add --transport http modelaai http://localhost:3000/api/mcp
 ```
 
-Peça ao cliente para criar o modelo a partir das suas regras. Ele devolve um link, válido por uma hora, que abre o diagrama no modelador. Clientes hospedados na nuvem, como o ChatGPT, precisam de um endereço público com HTTPS e autenticação, que o modelador não oferece.
+Peça ao cliente para criar o modelo a partir das suas regras. Ele devolve um link, válido por uma hora, que abre o diagrama no ModelaAi. Clientes hospedados na nuvem, como o ChatGPT, precisam de um endereço público com HTTPS e autenticação, que o ModelaAi não oferece.
 
 ### Rotas
 

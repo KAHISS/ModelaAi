@@ -7,7 +7,7 @@ export function foreign(request: Request): Response | null {
   const origin = request.headers.get("origin");
   let same = true;
   // No aplicativo só existe o endereço local; outro nome apontando para cá seria um site tentando se passar por ele.
-  if (process.env.MODELADOR_DESKTOP && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(request.headers.get("host") ?? "")) return fail(new AiError("forbidden_origin", "Pedido vindo de outro site.", 403));
+  if (process.env.MODELAAI_DESKTOP && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(request.headers.get("host") ?? "")) return fail(new AiError("forbidden_origin", "Pedido vindo de outro site.", 403));
   try { same = !origin || new URL(origin).host === request.headers.get("host"); } catch { same = false; }
   return same ? null : fail(new AiError("forbidden_origin", "Pedido vindo de outro site.", 403));
 }

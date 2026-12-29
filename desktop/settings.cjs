@@ -1,6 +1,6 @@
-/* modelador.env: chaves e endereço do provedor lidos pelo servidor do aplicativo. */
-const { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } = require("node:fs");
-const { dirname } = require("node:path");
+/* modelaai.env: chaves e endereço do provedor lidos pelo servidor do aplicativo. */
+const { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } = require("node:fs");
+const { dirname, join } = require("node:path");
 const { parseEnv } = require("node:util");
 
 const NAME = "COMPATIBLE_BASE_URL";
@@ -29,4 +29,22 @@ function saveBaseUrl(file, value) {
   } catch (e) { return `Não foi possível gravar ${file}: ${e.message}`; }
 }
 
-module.exports = { NAME, readSettings, saveBaseUrl };
+/**
+ * O aplicativo se chamava Modelador e guardava tudo em outra pasta. Na primeira abertura, copia de lá o projeto em
+ * andamento, as preferências e as chaves. A pasta antiga fica como está. `janela.json` vai por último e marca o fim.
+ */
+function bringOldData(from, to) {
+  if (!existsSync(from) || existsSync(join(to, "janela.json"))) return false;
+  mkdirSync(to, { recursive: true });
+  const storage = join(from, "Local Storage");
+  if (existsSync(storage)) {
+    rmSync(join(to, "Local Storage"), { recursive: true, force: true });
+    cpSync(storage, join(to, "Local Storage"), { recursive: true });
+  }
+  const env = text(join(from, "modelador.env"));
+  if (env && !existsSync(join(to, "modelaai.env"))) writeFileSync(join(to, "modelaai.env"), env, { mode: 0o600 });
+  writeFileSync(join(to, "janela.json"), text(join(from, "janela.json")) || "{}");
+  return true;
+}
+
+module.exports = { NAME, bringOldData, readSettings, saveBaseUrl };

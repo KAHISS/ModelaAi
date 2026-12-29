@@ -1,17 +1,17 @@
-/* Aplicativo de desktop: sobe o servidor do modelador só nesta máquina e o mostra em uma janela. */
+/* Aplicativo de desktop: sobe o servidor do ModelaAi só nesta máquina e o mostra em uma janela. */
 const { app, BrowserWindow, Menu, dialog, ipcMain, screen, session, shell, utilityProcess } = require("electron");
 const { existsSync, readFileSync, writeFileSync } = require("node:fs");
 const { createServer } = require("node:net");
-const { basename, isAbsolute, join, resolve } = require("node:path");
-const { NAME: BASE_URL, readSettings, saveBaseUrl } = require("./settings.cjs");
+const { basename, dirname, isAbsolute, join, resolve } = require("node:path");
+const { NAME: BASE_URL, bringOldData, readSettings, saveBaseUrl } = require("./settings.cjs");
 
 /*
  * Porta fixa: o projeto em andamento fica no armazenamento do endereço, então outra porta abriria um
- * modelador vazio. Também é o endereço do MCP. Está abaixo da faixa que os sistemas sorteiam.
+ * ModelaAi vazio. Também é o endereço do MCP. Está abaixo da faixa que os sistemas sorteiam.
  */
 const PORT = 23710;
 const HOME = `http://127.0.0.1:${PORT}`;
-const ENV_FILE = join(app.getPath("userData"), "modelador.env");
+const ENV_FILE = join(app.getPath("userData"), "modelaai.env");
 const STATE_FILE = join(app.getPath("userData"), "janela.json");
 
 let win = null;
@@ -50,13 +50,16 @@ function settings() {
 }
 
 async function startServer() {
+  if (!(await portIsFree())) throw new Error(`A porta ${PORT} está em uso por outro programa. Feche-o e abra o ModelaAi de novo.`);
+  // Só com a porta livre: a versão antiga ainda aberta estaria gravando nos arquivos copiados.
+  const data = app.getPath("userData");
+  if (dirname(data) === app.getPath("appData")) bringOldData(join(app.getPath("appData"), "Modelador"), data);
   // O endereço do provedor pode mudar com o aplicativo aberto: o servidor o lê do arquivo a cada uso.
   const { [BASE_URL]: _, ...fixed } = settings();
-  if (!(await portIsFree())) throw new Error(`A porta ${PORT} está em uso por outro programa. Feche-o e abra o Modelador de novo.`);
   const dir = app.isPackaged ? join(process.resourcesPath, "server") : join(__dirname, "server");
   server = utilityProcess.fork(join(dir, "server.js"), [], {
-    cwd: dir, stdio: "pipe", serviceName: "Servidor do Modelador",
-    env: { ...process.env, ...fixed, MODELADOR_ENV_FILE: ENV_FILE, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", HOSTNAME: "127.0.0.1", PORT: String(PORT), MODELADOR_DESKTOP: "1" },
+    cwd: dir, stdio: "pipe", serviceName: "Servidor do ModelaAi",
+    env: { ...process.env, ...fixed, MODELAAI_ENV_FILE: ENV_FILE, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", HOSTNAME: "127.0.0.1", PORT: String(PORT), MODELAAI_DESKTOP: "1" },
   });
   let log = "";
   const keep = (chunk) => { log = (log + chunk).slice(-2000); };
@@ -68,7 +71,7 @@ async function startServer() {
   server.once("exit", (code) => {
     ended = true;
     if (quitting || !win) return;
-    dialog.showErrorBox("O Modelador parou", `O servidor interno foi encerrado (código ${code}). Seu projeto está salvo; abra o aplicativo de novo.\n\n${log}`);
+    dialog.showErrorBox("O ModelaAi parou", `O servidor interno foi encerrado (código ${code}). Seu projeto está salvo; abra o aplicativo de novo.\n\n${log}`);
     app.quit();
   });
   for (let i = 0; i < 150 && !ended; i++) {
@@ -90,13 +93,13 @@ function lastBounds() {
 function createWindow() {
   const saved = lastBounds();
   win = new BrowserWindow({
-    ...saved, minWidth: 900, minHeight: 600, show: false, backgroundColor: "#ffffff", title: "Modelador",
+    ...saved, minWidth: 900, minHeight: 600, show: false, backgroundColor: "#ffffff", title: "ModelaAi",
     icon: process.platform === "linux" ? join(process.resourcesPath, "icon.png") : undefined,
-    webPreferences: { preload: join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, additionalArguments: [`--modelador-env=${ENV_FILE}`] },
+    webPreferences: { preload: join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, additionalArguments: [`--modelaai-env=${ENV_FILE}`] },
   });
   if (saved.maximized) win.maximize();
   win.once("ready-to-show", () => win.show());
-  // Só o modelador abre aqui dentro; qualquer outro endereço vai para o navegador.
+  // Só o ModelaAi abre aqui dentro; qualquer outro endereço vai para o navegador.
   const outside = (url) => { if (/^https?:/.test(url)) void shell.openExternal(url); };
   win.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (new URL(url).origin !== HOME) { e.preventDefault(); outside(url); } });
@@ -122,16 +125,16 @@ else {
   app.on("before-quit", () => { quitting = true; session.defaultSession.flushStorageData(); });
   app.on("quit", () => server?.kill());
   app.whenReady().then(async () => {
-    app.setAppUserModelId("app.modelador.desktop");
+    app.setAppUserModelId("app.modelador.desktop"); // o mesmo appId do electron-builder.yml
     // A página tem o próprio menu; o padrão do Electron tomaria atalhos como Ctrl+R e Ctrl+0.
     Menu.setApplicationMenu(null);
-    session.defaultSession.setPermissionRequestHandler((_, permission, done) => done(permission === "clipboard-sanitized-write"));
     try {
       await startServer();
+      session.defaultSession.setPermissionRequestHandler((_, permission, done) => done(permission === "clipboard-sanitized-write"));
       openFiles(process.argv.slice(1), process.cwd());
       createWindow();
     } catch (e) {
-      dialog.showErrorBox("Não foi possível abrir o Modelador", e.message);
+      dialog.showErrorBox("Não foi possível abrir o ModelaAi", e.message);
       app.exit(1);
     }
   });

@@ -14,7 +14,7 @@ export async function generate({ provider, model, apiKey, target, rules, signal 
   if (!apiKey && (provider === "openai" || provider === "gemini")) throw new AiError("bad_key", "Informe a chave de API em Configurar.", 401);
   let draft: Draft | null = null;
   const server = createModelServer((d) => { draft = d; return "Modelo criado."; });
-  const client = new Client({ name: "modelador-web", version: "1.0.0" });
+  const client = new Client({ name: "modelaai-web", version: "1.0.0" });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
   try {

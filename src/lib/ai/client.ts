@@ -41,7 +41,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     const seconds = Math.round((Date.now() - started) / 1000);
-    throw new Error(seconds > 2 ? `A conexão com o servidor do modelador caiu depois de ${seconds} s. Tente de novo.` : "Não foi possível falar com o servidor do modelador. Confira se ele está rodando e recarregue a página.");
+    throw new Error(seconds > 2 ? `A conexão com o servidor do ModelaAi caiu depois de ${seconds} s. Tente de novo.` : "Não foi possível falar com o servidor do ModelaAi. Confira se ele está rodando e recarregue a página.");
   }
   let data = null;
   try { data = JSON.parse(text); } catch { /* tratado abaixo */ }

@@ -48,7 +48,7 @@ export function AiDialog() {
       </>
     }>
       <Select label="Provedor" value={c.provider} options={PROVIDERS.map(({ id, label }) => ({ id, label }))} onChange={(provider: ProviderId) => setC({ ...c, provider })} />
-      {c.provider === "compatible" && !app && !ready.compatible && <p className="callout">Defina <b>COMPATIBLE_BASE_URL</b> no arquivo <b>.env</b> do servidor com o endereço do provedor e reinicie o modelador.</p>}
+      {c.provider === "compatible" && !app && !ready.compatible && <p className="callout">Defina <b>COMPATIBLE_BASE_URL</b> no arquivo <b>.env</b> do servidor com o endereço do provedor e reinicie o ModelaAi.</p>}
       {c.provider === "compatible" && app && (
         <div className="field">
           <label htmlFor="ai-url">Endereço do provedor</label>
@@ -79,10 +79,10 @@ export function AiDialog() {
       </div>
       <section>
         <h3>Usar sem chave, pelo seu cliente de IA</h3>
-        <p>O modelador também é um servidor MCP. Conecte-o ao Claude Code, ao Gemini CLI ou a outro cliente que aceite MCP por HTTP e peça para criar o modelo a partir das suas regras. O cliente devolve um link que abre o diagrama aqui.</p>
+        <p>O ModelaAi também é um servidor MCP. Conecte-o ao Claude Code, ao Gemini CLI ou a outro cliente que aceite MCP por HTTP e peça para criar o modelo a partir das suas regras. O cliente devolve um link que abre o diagrama aqui.</p>
         <code className="code">{url}</code>
         <p className="hint">No Claude Code:</p>
-        <code className="code">claude mcp add --transport http modelador {url}</code>
+        <code className="code">claude mcp add --transport http modelaai {url}</code>
       </section>
     </Modal>
   );

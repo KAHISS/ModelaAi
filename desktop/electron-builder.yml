@@ -1,5 +1,6 @@
+# O appId continua o do nome antigo: é por ele que o instalador do Windows encontra e substitui o Modelador.
 appId: app.modelador.desktop
-productName: Modelador
+productName: ModelaAi
 copyright: ""
 directories:
   output: dist
@@ -14,16 +15,21 @@ npmRebuild: false
 electronLanguages: [pt-BR, en-US]
 publish: null
 fileAssociations:
-  - { ext: mdai, name: Projeto do Modelador, description: Projeto do Modelador, mimeType: application/x-mdai }
+  - { ext: mdai, name: Projeto do ModelaAi, description: Projeto do ModelaAi, mimeType: application/x-mdai }
   - { ext: brM3, name: Modelo do brModelo, description: Modelo do brModelo, mimeType: application/x-brmodelo }
 linux:
   target: [deb, rpm]
-  executableName: modelador
+  executableName: modelaai
   syncDesktopName: true
   icon: icons
   category: Development
   synopsis: Modelador de banco de dados
   artifactName: ${name}-${version}-${arch}.${ext}
+# Instalar o ModelaAi remove o pacote antigo, chamado modelador.
+deb:
+  fpm: [--replaces=modelador, --conflicts=modelador]
+rpm:
+  fpm: [--replaces=modelador]
 win:
   target: nsis
   icon: icons/512x512.png

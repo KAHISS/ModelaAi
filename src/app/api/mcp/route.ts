@@ -12,9 +12,9 @@ async function handle(request: Request) {
     const notes = draft.assumptions.length ? `\nSuposições registradas:\n${draft.assumptions.map((a) => `- ${a}`).join("\n")}` : "";
     const id = saveDraft(draft);
     const app = (process as { parentPort?: { postMessage: (m: unknown) => void } }).parentPort;
-    if (process.env.MODELADOR_DESKTOP && app) {
+    if (process.env.MODELAAI_DESKTOP && app) {
       app.postMessage({ draft: id });
-      return `Modelo criado e aberto no aplicativo Modelador.${notes}`;
+      return `Modelo criado e aberto no aplicativo ModelaAi.${notes}`;
     }
     return `Modelo criado. Peça para a pessoa abrir este endereço no navegador, em até uma hora: ${base}/?modelo=${id}${notes}`;
   })).fetch(request);

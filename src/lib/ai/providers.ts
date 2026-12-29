@@ -119,7 +119,7 @@ async function gemini(job: Job) {
 
 /** No aplicativo de desktop, o endereço salvo na tela; lido a cada uso para valer sem reiniciar. */
 function savedBaseUrl(): string | undefined {
-  const file = process.env.MODELADOR_DESKTOP && process.env.MODELADOR_ENV_FILE;
+  const file = process.env.MODELAAI_DESKTOP && process.env.MODELAAI_ENV_FILE;
   if (!file) return undefined;
   try { return parseEnv(readFileSync(/* turbopackIgnore: true */ file, "utf8")).COMPATIBLE_BASE_URL; } catch { return undefined; }
 }
@@ -130,7 +130,7 @@ export const compatibleUrl = () => (savedBaseUrl() || process.env.COMPATIBLE_BAS
  * No aplicativo, quem usa é o dono da máquina, então dá para testar um endereço (`typed`) antes de salvar.
  */
 function compatibleClient(apiKey: string | undefined, typed?: string) {
-  const app = !!process.env.MODELADOR_DESKTOP;
+  const app = !!process.env.MODELAAI_DESKTOP;
   const baseURL = (app && typed?.trim()) || compatibleUrl();
   if (!baseURL) throw new AiError("not_configured", app ? "Informe o endereço do provedor em Configurar." : "Defina COMPATIBLE_BASE_URL no servidor (arquivo .env) com o endereço do provedor.", 400);
   if (!/^https?:\/\//i.test(baseURL) || !URL.canParse(baseURL)) throw new AiError("bad_url", "O endereço do provedor deve começar com http:// ou https://. Ex.: http://localhost:11434/v1", 400);
