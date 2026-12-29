@@ -408,8 +408,7 @@ function EmptyHint({ view }: { view: Kind }) {
       {view === "conceptual" ? (
         <>
           <h2>Comece pelo modelo conceitual</h2>
-          <p>Escolha <b>Entidade</b> na paleta e clique aqui para posicioná-la. Você também pode abrir um arquivo <b>.brM3</b> do brModelo pelo menu Arquivo.</p>
-          <p>Ou descreva suas regras de negócio e deixe a IA montar o diagrama.</p>
+          <p>Escolha <b>Entidade</b> na paleta e clique aqui, ou gere o diagrama com IA.</p>
           <div className="row">
             <button className="btn" onClick={() => useStore.getState().set({ sideTab: "rules" })}>Escrever regras</button>
             <button className="btn" onClick={loadExample}>Carregar exemplo</button>
@@ -418,7 +417,7 @@ function EmptyHint({ view }: { view: Kind }) {
       ) : (
         <>
           <h2>Nenhuma tabela ainda</h2>
-          <p>Converta o modelo conceitual ou escolha <b>Tabela</b> na paleta para montar o modelo lógico do zero.</p>
+          <p>Converta o modelo conceitual ou escolha <b>Tabela</b> na paleta.</p>
           <button className="btn" onClick={() => useStore.getState().set({ dialog: "convert" })} disabled={!useStore.getState().project.conceptual.nodes.length}>Converter modelo conceitual</button>
         </>
       )}

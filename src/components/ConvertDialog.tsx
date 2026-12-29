@@ -15,7 +15,7 @@ export function ConvertDialog() {
   return (
     <Modal wide title="Converter para o modelo lógico" onClose={close} footer={
       <>
-        {existing > 0 && <span className="foot-note">Substitui as {existing} tabelas atuais. Dá para desfazer.</span>}
+        {existing > 0 && <span className="foot-note">Substitui as {existing} tabelas atuais.</span>}
         <button className="btn" onClick={close}>Cancelar</button>
         <button className="btn primary" autoFocus onClick={() => runConversion(options)}>Converter</button>
       </>
@@ -26,10 +26,10 @@ export function ConvertDialog() {
       )}
       <div className="checks">
         <Check label="Remover acentos e caracteres especiais dos nomes" checked={options.sanitize} onChange={(sanitize) => setOptions({ ...options, sanitize })} />
-        <Check label="Deduzir tipos pelo nome do atributo (data, valor, cpf…)" checked={options.inferTypes} onChange={(inferTypes) => setOptions({ ...options, inferTypes })} />
+        <Check label="Deduzir tipos pelo nome do atributo" checked={options.inferTypes} onChange={(inferTypes) => setOptions({ ...options, inferTypes })} />
         <Check label="Copiar textos do diagrama" checked={options.copyNotes} onChange={(copyNotes) => setOptions({ ...options, copyNotes })} />
       </div>
-      {questions.length === 0 && <p className="hint">Este diagrama não exige nenhuma decisão. As regras de conversão são diretas.</p>}
+      {questions.length === 0 && <p className="hint">Nenhuma decisão necessária.</p>}
       {questions.map((q) => (
         <fieldset key={q.id} className="question">
           <legend>{q.title}</legend>

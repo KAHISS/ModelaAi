@@ -25,8 +25,8 @@ export function PhysicalView() {
   if (!logical.tables.length)
     return (
       <div className="physical-empty">
-        <h2>O modelo físico nasce do lógico</h2>
-        <p>Converta o modelo conceitual ou crie tabelas no modelo lógico. O SQL aparece aqui automaticamente.</p>
+        <h2>Nenhuma tabela ainda</h2>
+        <p>O SQL é gerado a partir do modelo lógico.</p>
         <button className="btn primary" disabled={!project.conceptual.nodes.length} onClick={() => set({ dialog: "convert" })}>Converter modelo conceitual</button>
         <button className="btn" onClick={() => setView("logical")}>Ir para o lógico</button>
       </div>
@@ -39,7 +39,7 @@ export function PhysicalView() {
           {o.dialect !== "sqlite" && <Text label="Esquema" value={o.schema} placeholder="Ex.: public" onChange={(schema) => physical({ schema })} />}
           <Text label="Prefixo das tabelas" value={o.prefix} placeholder="Ex.: tb_" onChange={(prefix) => physical({ prefix })} />
           <div className="checks">
-            <Check label="Incluir DROP TABLE" hint="Apaga as tabelas existentes antes de criar." checked={o.drop} onChange={(drop) => physical({ drop })} />
+            <Check label="Incluir DROP TABLE" hint="Apaga as tabelas existentes." checked={o.drop} onChange={(drop) => physical({ drop })} />
             <Check label="Incluir comentários" checked={o.comments} onChange={(comments) => physical({ comments })} />
             <Check label="Citar todos os identificadores" checked={o.quoteAll} onChange={(quoteAll) => physical({ quoteAll })} />
             {o.dialect !== "sqlite" && <Check label="Chaves estrangeiras no CREATE TABLE" checked={o.fkInline} onChange={(fkInline) => physical({ fkInline })} />}

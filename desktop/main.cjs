@@ -95,7 +95,7 @@ function createWindow() {
   win = new BrowserWindow({
     ...saved, minWidth: 900, minHeight: 600, show: false, backgroundColor: "#ffffff", title: "ModelaAi",
     icon: process.platform === "linux" ? join(process.resourcesPath, "icon.png") : undefined,
-    webPreferences: { preload: join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, additionalArguments: [`--modelaai-env=${ENV_FILE}`] },
+    webPreferences: { preload: join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
   if (saved.maximized) win.maximize();
   win.once("ready-to-show", () => win.show());

@@ -60,10 +60,10 @@ export function RulesPanel() {
             <button className="btn" disabled={!lines.length || tooLong || room < 1}>{several ? "Adicionar texto inteiro" : "Adicionar"}</button>
             {several && <button type="button" className="btn" disabled={lines.length > room || lines.some((l) => l.length > MAX_RULE_LENGTH)} onClick={() => add(lines)}>Separar em {lines.length} regras</button>}
           </div>
-          {tooLong && <p className="failure" role="alert">O texto tem {text.trim().length.toLocaleString("pt-BR")} caracteres e o limite por regra é {MAX_RULE_LENGTH.toLocaleString("pt-BR")}. Divida em partes.</p>}
-          {lines.length > room && <p className="hint">Cabem até {MAX_RULES} regras; restam {room}.</p>}
+          {tooLong && <p className="failure" role="alert">O texto tem {text.trim().length.toLocaleString("pt-BR")} caracteres; o limite é {MAX_RULE_LENGTH.toLocaleString("pt-BR")}.</p>}
+          {lines.length > room && <p className="hint">Limite de {MAX_RULES} regras; restam {room}.</p>}
         </form>
-        {rules.length === 0 ? <p className="hint">Vale uma regra por vez, uma lista ou um texto corrido, sem tópicos. Quanto mais as regras disserem sobre quantidades e obrigatoriedade, melhor o modelo.</p> : (
+        {rules.length === 0 ? <p className="hint">Diga as quantidades e o que é obrigatório.</p> : (
           <ol className="rules">
             {rules.map((r, i) => (
               <li key={r.id}>
@@ -88,7 +88,7 @@ export function RulesPanel() {
         <p className="hint">
           {providerById(config.provider).label}{modelOf(config) && `, ${modelOf(config)}`}. <button className="link" onClick={() => set({ dialog: "ai" })}>Configurar</button>
         </p>
-        {replaces && !busy && <p className="hint">Substitui o modelo {target === "conceptual" ? "conceitual" : "lógico"} atual. Dá para desfazer.</p>}
+        {replaces && !busy && <p className="hint">Substitui o modelo {target === "conceptual" ? "conceitual" : "lógico"} atual.</p>}
         {aiError && !busy && <p className="failure" role="alert">{aiError}</p>}
       </section>
     </div>

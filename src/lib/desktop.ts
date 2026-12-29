@@ -1,8 +1,6 @@
 /** Ponte do aplicativo de desktop (desktop/preload.cjs). No navegador não existe. */
 interface DesktopBridge {
-  /** Arquivo de configuração lido pelo servidor do aplicativo. */
-  envFile: string;
-  /** Endereço do provedor compatível gravado nesse arquivo. */
+  /** Endereço do provedor compatível gravado no modelaai.env. */
   baseUrl: () => Promise<string>;
   /** Grava o endereço, já valendo na próxima geração. Devolve a mensagem de erro ou vazio. */
   saveBaseUrl: (url: string) => Promise<string>;

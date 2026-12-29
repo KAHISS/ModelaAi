@@ -102,7 +102,7 @@ export default function Editor() {
       )}
 
       <footer className="status">
-        <span className="grow">{current && tool !== "select" ? <><b>{current.label}:</b> {current.hint} Shift mantém a ferramenta; Esc cancela.</> : "Salvo automaticamente neste navegador"}</span>
+        <span className="grow">{current && tool !== "select" ? <><b>{current.label}:</b> {current.hint}</> : "Salvo automaticamente"}</span>
         {view !== "physical" && <Zoom view={view} />}
       </footer>
 
@@ -145,13 +145,13 @@ function Help() {
   const keys: [string, string][] = [
     ["Duplo clique ou F2", "Renomear; na ligação, alternar a cardinalidade"], ["Arrastar no vazio", "Selecionar vários"], ["Shift + clique", "Somar à seleção"],
     ["Espaço + arrastar", "Mover a tela"], ["Ctrl + rolagem", "Zoom"], ["Setas", "Mover a seleção (Shift: passo maior)"], ["Alt ao arrastar", "Inverter o ajuste à grade"],
-    ["Ctrl+Z / Ctrl+Y", "Desfazer / refazer"], ["Ctrl+0", "Enquadrar o diagrama"], ["Del", "Apagar"], ["V, L, E, R, A…", "Ferramentas; a letra aparece na dica de cada botão"],
+    ["Ctrl+Z / Ctrl+Y", "Desfazer / refazer"], ["Ctrl+0", "Enquadrar o diagrama"], ["Del", "Apagar"], ["Shift ao criar", "Manter a ferramenta"], ["Esc", "Cancelar a ferramenta"], ["V, L, E, R, A…", "Ferramentas; a letra aparece na dica de cada botão"],
   ];
   return (
     <Modal wide title="Atalhos e notação" onClose={close} footer={<button className="btn primary" autoFocus onClick={close}>Fechar</button>}>
       <dl className="keys">{keys.map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}</dl>
       <h3>Cardinalidade</h3>
-      <p>O par fica ao lado da entidade e diz quantas ocorrências <b>dela</b> se associam a uma ocorrência do outro lado, como no brModelo. Em Cliente (1,1) e Pedido (0,n), cada pedido tem exatamente um cliente, e cada cliente tem de zero a vários pedidos.</p>
+      <p>O par diz quantas ocorrências da entidade <b>ao lado</b> se ligam a uma do outro lado. Cliente (1,1) e Pedido (0,n): cada pedido tem um cliente; cada cliente, zero ou vários pedidos.</p>
       <h3>Conceitual</h3>
       <p>Bolinha cheia é identificador. (0,1) no atributo indica opcional; (1,n), multivalorado. Linha dupla marca a entidade fraca. Ao lado do triângulo: T total, P parcial, D disjunta, S sobreposta.</p>
       <h3>Lógico</h3>

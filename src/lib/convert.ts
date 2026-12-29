@@ -112,7 +112,7 @@ export function planConversion(m: ConceptualModel): Question[] {
       if (!multi) options.push({ id: "columns", label: "Um campo para cada atributo componente" });
       options.push({
         id: "single", label: "Um único campo",
-        warn: multi ? "Guarda vários valores em um só campo e viola a 1ª forma normal." : undefined,
+        warn: multi ? "Viola a 1ª forma normal." : undefined,
       });
       if (!multi) options.push({ id: "table", label: `Criar uma tabela para "${n.name}"` });
       const traits = [composite && "composto", multi && `multivalorado ${cardText(n)}`].filter(Boolean).join(" e ");
@@ -131,7 +131,7 @@ export function planConversion(m: ConceptualModel): Question[] {
       if (canDropParent(m, n.parentId))
         options.push({
           id: "childrenOnly", label: "Tabelas apenas para as entidades especializadas",
-          warn: n.total ? undefined : "Desaconselhado em especialização parcial: ocorrências só da entidade genérica ficam sem tabela.",
+          warn: n.total ? undefined : "Ocorrências só da genérica ficam sem tabela.",
         });
       qs.push({
         id: n.id, nodeId: n.id, options, recommended: "perEntity",

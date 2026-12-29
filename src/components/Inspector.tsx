@@ -54,7 +54,7 @@ function ProjectProps() {
       <div className="props-head"><h2>Projeto</h2></div>
       <Text label="Nome" value={project.name} onChange={(name) => apply((p) => ({ ...p, name }), "project:name")} />
       <dl className="stats">{stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="hint">Selecione um objeto do diagrama para editar suas propriedades.</p>
+      <p className="hint">Selecione um objeto para editar.</p>
     </div>
   );
 }
@@ -64,7 +64,7 @@ function MultiSelection({ count }: { count: number }) {
   return (
     <div className="props">
       <div className="props-head"><h2>{count} objetos</h2><button className="btn danger small" onClick={remove}>Apagar</button></div>
-      <p className="hint">O alinhamento usa o primeiro objeto selecionado como referência.</p>
+      <p className="hint">Alinha pelo primeiro selecionado.</p>
       <div className="grid2">
         <button className="btn" onClick={() => align("left")}>Borda esquerda</button>
         <button className="btn" onClick={() => align("right")}>Borda direita</button>
@@ -128,11 +128,11 @@ function NodeProps({ n }: { n: ConceptualNode }) {
       return (
         <>
           <fieldset><legend>Participação</legend>
-            <Radio name="total" value={n.total} options={[[true, "Total", isSpec ? "Toda ocorrência genérica pertence a alguma especializada." : "Toda ocorrência de origem participa da união."], [false, "Parcial", "Pode haver ocorrências fora do conjunto."]]} onChange={(total) => patch({ total }, "total")} />
+            <Radio name="total" value={n.total} options={[[true, "Total", isSpec ? "Toda genérica é de alguma especializada." : "Toda origem participa da união."], [false, "Parcial", "Pode haver ocorrências de fora."]]} onChange={(total) => patch({ total }, "total")} />
           </fieldset>
           {isSpec && (
             <fieldset><legend>Sobreposição</legend>
-              <Radio name="excl" value={n.exclusive} options={[[true, "Exclusiva (disjunta)", "Cada ocorrência pertence a no máximo uma especializada."], [false, "Não exclusiva (sobreposta)", "Uma ocorrência pode pertencer a várias."]]} onChange={(exclusive) => patch({ exclusive }, "exclusive")} />
+              <Radio name="excl" value={n.exclusive} options={[[true, "Exclusiva (disjunta)", "No máximo uma especializada."], [false, "Não exclusiva (sobreposta)", "Pode ser de várias."]]} onChange={(exclusive) => patch({ exclusive }, "exclusive")} />
             </fieldset>
           )}
           <h3>{isSpec ? "Entidade genérica" : "Entidade união"}</h3>
@@ -239,8 +239,7 @@ function LinkProps({ l }: { l: Link }) {
       <p className="hint"><b>{nm(e)}</b> em <b>{nm(r)}</b></p>
       <Select label={`Quantas ocorrências de ${nm(e)}`} value={C.cardText(l.card)} options={CARD_OPTIONS} onChange={(v) => patch({ card: C.parseCard(v) }, "card")} />
       <Text label="Papel" value={l.role} placeholder="Ex.: supervisor" onChange={(role) => patch({ role }, "role")} />
-      <Check label={`${nm(e)} é entidade fraca`} checked={l.weak} hint="A chave da outra entidade fará parte da chave desta." onChange={(weak) => patch({ weak }, "weak")} />
-      <p className="hint">Duplo clique na linha alterna a cardinalidade.</p>
+      <Check label={`${nm(e)} é entidade fraca`} checked={l.weak} hint="Usa a chave da outra entidade." onChange={(weak) => patch({ weak }, "weak")} />
     </>
   );
 }
@@ -360,7 +359,7 @@ function FkProps({ fk }: { fk: ForeignKey }) {
       </section>
       <Select<RefAction> label="Ao apagar (ON DELETE)" value={fk.onDelete} options={actions} onChange={(onDelete) => patch({ onDelete })} />
       <Select<RefAction> label="Ao atualizar (ON UPDATE)" value={fk.onUpdate} options={actions} onChange={(onUpdate) => patch({ onUpdate })} />
-      <Check label={`Cada ${parent.name} tem ao menos um registro em ${child.name}`} checked={fk.childMin === 1} hint="Só documenta a cardinalidade; não gera SQL." onChange={(v) => patch({ childMin: v ? 1 : 0 })} />
+      <Check label={`Cada ${parent.name} tem ao menos um registro em ${child.name}`} checked={fk.childMin === 1} hint="Não gera SQL." onChange={(v) => patch({ childMin: v ? 1 : 0 })} />
       <Text label="Nome da restrição" mono value={fk.name} placeholder={`fk_${child.name}_${parent.name}`} onChange={(name) => patch({ name }, "name")} />
     </>
   );

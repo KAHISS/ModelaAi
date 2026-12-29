@@ -48,13 +48,13 @@ export function AiDialog() {
       </>
     }>
       <Select label="Provedor" value={c.provider} options={PROVIDERS.map(({ id, label }) => ({ id, label }))} onChange={(provider: ProviderId) => setC({ ...c, provider })} />
-      {c.provider === "compatible" && !app && !ready.compatible && <p className="callout">Defina <b>COMPATIBLE_BASE_URL</b> no arquivo <b>.env</b> do servidor com o endereço do provedor e reinicie o ModelaAi.</p>}
+      {c.provider === "compatible" && !app && !ready.compatible && <p className="callout">Defina <b>COMPATIBLE_BASE_URL</b> no <b>.env</b> do servidor e reinicie-o.</p>}
       {c.provider === "compatible" && app && (
         <div className="field">
           <label htmlFor="ai-url">Endereço do provedor</label>
           <input id="ai-url" className="mono" autoComplete="off" spellCheck={false} value={baseUrl ?? ""} placeholder="Ex.: http://localhost:11434/v1"
-            aria-invalid={!!urlError} aria-describedby="ai-url-hint" onChange={(e) => { setBaseUrl(e.target.value); setUrlError(""); }} />
-          <span className={urlError ? "hint bad" : "hint"} id="ai-url-hint" role="status">{urlError || <>Ao salvar, fica gravado como COMPATIBLE_BASE_URL em {app.envFile}.</>}</span>
+            aria-invalid={!!urlError} aria-describedby={urlError ? "ai-url-error" : undefined} onChange={(e) => { setBaseUrl(e.target.value); setUrlError(""); }} />
+          {urlError && <span className="hint bad" id="ai-url-error" role="alert">{urlError}</span>}
         </div>
       )}
       <div className="field">
@@ -62,12 +62,9 @@ export function AiDialog() {
         <input id="ai-key" type="password" autoComplete="off" spellCheck={false} value={c.keys[c.provider] ?? ""}
           placeholder={ready[c.provider] && c.provider !== "compatible" ? "Já configurada no servidor" : c.provider === "compatible" ? "Só se o provedor exigir" : ""}
           onChange={(e) => setC({ ...c, keys: { ...c.keys, [c.provider]: e.target.value } })} />
-        <span className="hint">
-          {p.keysUrl && <><a className="link" href={p.keysUrl} target="_blank" rel="noreferrer">Criar uma chave</a>. </>}
-          O uso da API é cobrado pelo provedor, à parte de assinaturas como Claude Pro ou ChatGPT Plus.
-        </span>
+        {p.keysUrl && <span className="hint"><a className="link" href={p.keysUrl} target="_blank" rel="noreferrer">Criar uma chave</a>. O uso é cobrado pelo provedor.</span>}
       </div>
-      <Check label={app ? "Lembrar as chaves neste computador" : "Lembrar as chaves neste navegador"} checked={c.remember} onChange={(remember) => setC({ ...c, remember })} hint={`Sem marcar, elas somem ao fechar ${app ? "o aplicativo" : "a aba"}.`} />
+      <Check label={app ? "Lembrar as chaves neste computador" : "Lembrar as chaves neste navegador"} checked={c.remember} onChange={(remember) => setC({ ...c, remember })} />
       <div className="field">
         <label htmlFor="ai-model">Modelo de IA</label>
         <div className="row">
@@ -78,8 +75,7 @@ export function AiDialog() {
         <span className="hint" role="status">{status}</span>
       </div>
       <section>
-        <h3>Usar sem chave, pelo seu cliente de IA</h3>
-        <p>O ModelaAi também é um servidor MCP. Conecte-o ao Claude Code, ao Gemini CLI ou a outro cliente que aceite MCP por HTTP e peça para criar o modelo a partir das suas regras. O cliente devolve um link que abre o diagrama aqui.</p>
+        <h3>Usar sem chave, por um cliente MCP</h3>
         <code className="code">{url}</code>
         <p className="hint">No Claude Code:</p>
         <code className="code">claude mcp add --transport http modelaai {url}</code>
