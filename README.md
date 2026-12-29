@@ -1,0 +1,114 @@
+# Modelador de banco de dados
+
+Aplicação web para modelar bancos de dados nos níveis **conceitual**, **lógico** e **físico**, inspirada no brModelo 3.2.0. Feita com Next.js, React e TypeScript.
+
+## Executar com Docker
+
+```bash
+docker compose up -d --build
+```
+
+Abra <http://localhost:3000>. Para usar outra porta: `PORT=8080 docker compose up -d`.
+
+## Aplicativo de desktop
+
+Versão para Windows e Linux (64 bits), feita com Electron. Traz tudo dentro: não precisa de Node.js nem de Docker.
+
+| Sistema | Arquivo em `desktop/dist/` | Como instalar |
+| --- | --- | --- |
+| Windows 10 ou mais novo | `modelador-1.0.2-instalador.exe` | Execute o arquivo |
+| Fedora e outros com `dnf` | `modelador-1.0.2-x86_64.rpm` | `sudo dnf install ./modelador-1.0.2-x86_64.rpm` |
+| Debian e Ubuntu | `modelador-1.0.2-amd64.deb` | `sudo apt install ./modelador-1.0.2-amd64.deb` |
+
+Os instaladores não têm assinatura digital. Por isso o Windows mostra o aviso do SmartScreen (**Mais informações > Executar assim mesmo**) e `rpm -i` recusa o pacote; use `dnf`.
+
+- **Arquivos:** os projetos são salvos como `.mdai`. Arquivos `.mdai` e `.brM3` abrem com dois cliques.
+- **Modelos do navegador:** o aplicativo guarda os próprios dados. Para levar um modelo, use **Arquivo > Salvar projeto** no navegador e abra o arquivo no aplicativo.
+- **MCP:** com o aplicativo aberto, o endereço é `http://127.0.0.1:23710/api/mcp`, acessível só no próprio computador. O modelo criado aparece direto na janela.
+- **Provedor compatível (Ollama, OpenRouter…):** informe o endereço em **Configurar**. Ele é gravado como `COMPATIBLE_BASE_URL` no `modelador.env` e vale na hora.
+- **Chaves:** informe na tela ou crie o arquivo `modelador.env` em `~/.config/Modelador/` (Linux) ou `%APPDATA%\Modelador\` (Windows), com as mesmas variáveis do `.env`.
+
+Para gerar os instaladores de novo:
+
+```bash
+npm run desktop                       # .deb, .rpm e .exe
+node desktop/build.mjs --linux rpm    # só um deles
+```
+
+No Linux, os três saem do mesmo computador. No Fedora, instale antes `libxcrypt-compat` (`sudo dnf install libxcrypt-compat`), usado para montar o `.deb` e o `.rpm`. A versão fica em `desktop/package.json`.
+
+## Desenvolvimento
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # testes unitários
+npm run typecheck
+```
+
+## Recursos
+
+- **Conceitual:** entidade, relacionamento, autorrelacionamento, entidade associativa e fraca, especialização, união e atributos identificadores, opcionais, compostos e multivalorados.
+- **Regras de negócio com IA:** escreva as regras uma a uma e gere o modelo conceitual ou lógico com Claude, OpenAI, Gemini ou um provedor compatível.
+- **Conversão para lógico:** assistente com as decisões de projeto (fusão, chave estrangeira ou tabela própria; estratégias de especialização; destino de atributos compostos e multivalorados), cada uma com a opção recomendada.
+- **Organização automática do conceitual:** **Diagrama > Organizar diagrama** reposiciona tudo para as ligações ficarem curtas e com poucos cruzamentos.
+- **Lógico:** tabelas, tipos, chaves primárias, estrangeiras e únicas, ações `ON DELETE`/`ON UPDATE` e organização automática.
+- **Físico:** SQL para PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite e ANSI.
+- **Arquivos:** abre `.brM3` do brModelo 3.x (conceitual e lógico), salva em JSON e exporta PNG, SVG e SQL.
+
+## Gerar o modelo a partir de regras
+
+1. No painel lateral, abra **Regras** e adicione as regras de negócio (uma por vez, colando uma lista ou um texto corrido de até 30.000 caracteres).
+2. Em **Configurar**, escolha o provedor e informe a chave de API.
+3. Escolha **conceitual** ou **lógico** e clique em **Gerar modelo**.
+
+O modelador tem um servidor MCP com as ferramentas `criar_modelo_conceitual` e `criar_modelo_logico`. O botão conecta o provedor a ele: a IA chama a ferramenta, que confere o modelo e devolve os erros para correção antes de desenhar.
+
+### Chaves
+
+| Onde | Como |
+| --- | --- |
+| Na tela | Fica só no navegador e vai ao servidor do modelador a cada geração. Nunca entra no arquivo do projeto. |
+| No servidor | Crie um arquivo `.env` com `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` ou, para um provedor compatível, `COMPATIBLE_API_KEY` e `COMPATIBLE_BASE_URL`. Quem acessar a página usa essa chave, então não exponha a porta fora da sua rede. |
+
+Em desenvolvimento, o Claude também funciona sem chave: `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`
+
+### Sem chave, por um cliente MCP
+
+```bash
+claude mcp add --transport http modelador http://localhost:3000/api/mcp
+```
+
+Peça ao cliente para criar o modelo a partir das suas regras. Ele devolve um link, válido por uma hora, que abre o diagrama no modelador. Clientes hospedados na nuvem, como o ChatGPT, precisam de um endereço público com HTTPS e autenticação, que o modelador não oferece.
+
+### Rotas
+
+| Rota | Entrada | Saída |
+| --- | --- | --- |
+| `POST /api/generate` | `{ provider, model, apiKey?, target, rules[] }` | `{ kind, model, assumptions[] }` |
+| `POST /api/models` | `{ provider, apiKey? }` | `{ models[] }` |
+| `GET /api/models` | | `{ configured }`: provedores já configurados no servidor |
+| `GET /api/drafts/:id` | | Modelo criado por um cliente MCP |
+| `/api/mcp` | MCP por HTTP (Streamable HTTP) | |
+
+Falhas voltam como `{ error: { code, message } }`, com o status HTTP correspondente. A geração tem limite total de 4 minutos.
+
+## Onde ficam os dados
+
+Não há servidor de dados: o projeto aberto é gravado no `localStorage` do navegador ou do aplicativo de desktop. Use **Arquivo > Salvar projeto** para guardar ou compartilhar.
+
+## Estrutura
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `src/lib/conceptual.ts`, `logical.ts` | Operações puras sobre os modelos |
+| `src/lib/convert.ts` | Conversão conceitual para lógico |
+| `src/lib/ddl.ts` | Geração do SQL por banco |
+| `src/lib/validate.ts` | Verificações dos modelos |
+| `src/lib/brm3/` | Leitura do formato `.brM3` |
+| `src/lib/ai/` | Servidor MCP, provedores de IA e montagem do modelo |
+| `src/lib/layout.ts` | Disposição automática do diagrama conceitual |
+| `src/app/api/` | Rotas HTTP |
+| `src/lib/store.ts` | Estado, histórico e salvamento automático |
+| `src/components/` | Interface |
+| `desktop/` | Aplicativo Electron e geração dos instaladores |
