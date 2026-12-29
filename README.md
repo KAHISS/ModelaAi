@@ -2,13 +2,31 @@
 
 Aplicação web para modelar bancos de dados nos níveis **conceitual**, **lógico** e **físico**, inspirada no brModelo 3.2.0. Feita com Next.js, React e TypeScript.
 
+## Como rodar
+
+| Jeito | Precisa de | Comando |
+| --- | --- | --- |
+| [Docker](#executar-com-docker) | Docker com Compose | `docker compose up -d --build` |
+| [Aplicativo de desktop](#aplicativo-de-desktop) | Nada, depois de instalado | `npm run desktop` gera os instaladores |
+| [Desenvolvimento](#desenvolvimento) | Node.js 24 | `npm install` e `npm run dev` |
+
 ## Executar com Docker
 
+Não precisa instalar o Node.js. Na pasta do projeto:
+
 ```bash
-docker compose up -d --build
+docker compose up -d --build    # monta a imagem e inicia
+docker compose logs -f          # acompanha os registros
+docker compose down             # para e remove o contêiner
 ```
 
-Abra <http://localhost:3000>. Para usar outra porta: `PORT=8080 docker compose up -d`.
+Abra <http://localhost:3000>. O contêiner volta sozinho quando o Docker reinicia.
+
+- **Outra porta:** `PORT=8080 docker compose up -d`.
+- **Chaves de API (opcional):** crie um arquivo `.env` na pasta do projeto, como em [Chaves](#chaves), e rode `docker compose up -d` de novo.
+- **Ollama nesta máquina:** use `COMPATIBLE_BASE_URL=http://host.docker.internal:11434/v1` no `.env`. No Linux, o Ollama também precisa aceitar conexões de fora do `localhost` (`OLLAMA_HOST=0.0.0.0`).
+- **Atualizar:** depois de baixar uma versão nova do código, repita `docker compose up -d --build`.
+- **Seus modelos:** ficam no navegador, não no contêiner. Remover o contêiner não os apaga.
 
 ## Aplicativo de desktop
 
