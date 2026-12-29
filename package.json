@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "desktop": "npm --prefix desktop ci && node desktop/build.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
