@@ -2,7 +2,7 @@ import { emptyConceptual, parseCard } from "../conceptual";
 import { newId } from "../ids";
 import { emptyLogical, makeField, makeFk } from "../logical";
 import type { ConceptualModel, ConceptualNode, ForeignKey, LogicalModel, RefAction, Table } from "../types";
-import { JavaStreamReader, type JavaObject } from "./javaStream";
+import { flatten, JavaStreamReader, type JavaObject } from "./javaStream";
 
 export type Brm3Result =
   | { type: "conceptual"; model: ConceptualModel; warnings: string[] }
@@ -19,9 +19,9 @@ const box = (o: JavaObject) => ({ x: num(o.left), y: num(o.top), w: num(o.width)
 export function importBrm3(bytes: Uint8Array): Brm3Result {
   let root: unknown;
   try {
-    root = new JavaStreamReader(bytes).read();
+    root = flatten(new JavaStreamReader(bytes).read());
     const inner = isObj(root) ? root.diagrama : null;
-    if (inner instanceof Uint8Array) root = new JavaStreamReader(inner).read();
+    if (inner instanceof Uint8Array) root = flatten(new JavaStreamReader(inner).read());
   } catch (e) {
     if (e instanceof RangeError) throw new Error("O arquivo .brM3 está truncado ou corrompido.");
     throw e;
@@ -163,7 +163,9 @@ function logical(d: JavaObject): Brm3Result {
 
   const warnings: string[] = [];
   const fieldIds = (v: unknown) => list(v).flatMap((c) => fields.get(c) ?? []);
-  for (const [o, t] of tables)
+  for (const [o, t] of tables) {
+    // Campos com unicidade própria, mesmo que também participem de uma composta.
+    const alone = new Set(list(o.Constraints).filter((c) => c.tipo === "tpUNIQUE").map((c) => fieldIds(c.camposDeOrigem)).filter((ids) => ids.length === 1).flat());
     for (const c of list(o.Constraints)) {
       const name = c.nomeada === true ? str(c.nome) : "";
       const from = fieldIds(c.camposDeOrigem);
@@ -172,7 +174,7 @@ function logical(d: JavaObject): Brm3Result {
         const own = [...new Set([...from, ...to])].filter((id) => t.fields.some((f) => f.id === id));
         if (own.length < 2) continue; // unicidade de um campo só já está no próprio campo
         t.uniques.push({ id: newId("uq"), name, fieldIds: own });
-        for (const f of t.fields) if (own.includes(f.id)) f.unique = false;
+        for (const f of t.fields) if (own.includes(f.id) && !alone.has(f.id)) f.unique = false;
       } else if (c.tipo === "tpFK") {
         const originTable = isObj(c.constraintOrigem) ? c.constraintOrigem.tabela : list(c.camposDeOrigem)[0]?.tabela;
         const ref = isObj(originTable) ? tables.get(originTable) : undefined;
@@ -187,5 +189,6 @@ function logical(d: JavaObject): Brm3Result {
         model.foreignKeys.push(fk);
       }
     }
+  }
   return { type: "logical", model, warnings };
 }

@@ -29,6 +29,7 @@ export function MenuBar() {
       { label: "Exportar imagem PNG", run: () => void A.exportPng(), disabled: !diagram },
       { label: "Exportar imagem SVG", run: A.exportSvg, disabled: !diagram },
       { label: "Exportar SQL", run: A.exportSql },
+      { label: "Exportar para brModelo (.brM3)", run: () => void A.exportBrm3(), disabled: !diagram },
       { label: "Imprimir diagrama…", keys: "Ctrl+P", run: A.printDiagram, disabled: !diagram },
       "-",
       { label: "Carregar exemplo", run: A.loadExample },

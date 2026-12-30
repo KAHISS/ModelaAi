@@ -125,6 +125,21 @@ export function printDiagram() {
   frame.contentWindow!.print();
 }
 
+/** Grava o diagrama aberto no formato do brModelo. */
+export async function exportBrm3() {
+  const { view, project } = state();
+  const { exportConceptual, exportLogical } = await import("./brm3/export");
+  const empty = view === "logical" ? !project.logical.tables.length : !project.conceptual.nodes.length;
+  if (empty) return state().notify("Não há diagrama para exportar.", { tone: "error" });
+  try {
+    const { bytes, tooDeep } = await (view === "logical" ? exportLogical(project.logical) : exportConceptual(project.conceptual));
+    download(new Blob([bytes], { type: "application/octet-stream" }), fileName("brM3", suffix()));
+    if (tooDeep) state().set({ dialog: { warnings: ["O diagrama é muito grande e o brModelo pode não conseguir abrir. Se isso acontecer, divida em partes."] } });
+  } catch (e) {
+    fail(e, "Não foi possível gerar o arquivo do brModelo.");
+  }
+}
+
 export const currentSql = () => generateDDL(state().project.logical, state().project.physical, state().project.name);
 export function exportSql() {
   if (!state().project.logical.tables.length) return state().notify("Crie ou converta o modelo lógico antes de exportar o SQL.", { tone: "error" });

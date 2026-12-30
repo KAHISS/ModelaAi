@@ -73,7 +73,7 @@ npm run typecheck
 - **Organização automática do conceitual:** **Diagrama > Organizar diagrama** reposiciona tudo para as ligações ficarem curtas e com poucos cruzamentos.
 - **Lógico:** tabelas, tipos, chaves primárias, estrangeiras e únicas, ações `ON DELETE`/`ON UPDATE` e organização automática.
 - **Físico:** SQL para PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite e ANSI.
-- **Arquivos:** abre `.brM3` do brModelo 3.x (conceitual e lógico), salva em JSON e exporta PNG, SVG e SQL.
+- **Arquivos:** abre `.brM3` do brModelo 3.x (conceitual e lógico), salva em JSON e exporta `.brM3`, PNG, SVG e SQL.
 
 ## Stack
 
@@ -139,7 +139,7 @@ Não há servidor de dados: o projeto aberto é gravado no `localStorage` do nav
 | `src/lib/convert.ts` | Conversão conceitual para lógico |
 | `src/lib/ddl.ts` | Geração do SQL por banco |
 | `src/lib/validate.ts` | Verificações dos modelos |
-| `src/lib/brm3/` | Leitura do formato `.brM3` |
+| `src/lib/brm3/` | Leitura e escrita do formato `.brM3` |
 | `src/lib/ai/` | Servidor MCP, provedores de IA e montagem do modelo |
 | `src/lib/layout.ts` | Disposição automática do diagrama conceitual |
 | `src/app/api/` | Rotas HTTP |
