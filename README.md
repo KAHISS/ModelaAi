@@ -34,9 +34,9 @@ Versão para Windows e Linux (64 bits), feita com Electron. Traz tudo dentro: n�
 
 | Sistema | Arquivo em `desktop/dist/` | Como instalar |
 | --- | --- | --- |
-| Windows 10 ou mais novo | `modelaai-1.1.1-instalador.exe` | Execute o arquivo |
-| Fedora e outros com `dnf` | `modelaai-1.1.1-x86_64.rpm` | `sudo dnf install ./modelaai-1.1.1-x86_64.rpm` |
-| Debian e Ubuntu | `modelaai-1.1.1-amd64.deb` | `sudo apt install ./modelaai-1.1.1-amd64.deb` |
+| Windows 10 ou mais novo | `modelaai-1.2.0-instalador.exe` | Execute o arquivo |
+| Fedora e outros com `dnf` | `modelaai-1.2.0-x86_64.rpm` | `sudo dnf install ./modelaai-1.2.0-x86_64.rpm` |
+| Debian e Ubuntu | `modelaai-1.2.0-amd64.deb` | `sudo apt install ./modelaai-1.2.0-amd64.deb` |
 
 Os instaladores não têm assinatura digital. Por isso o Windows mostra o aviso do SmartScreen (**Mais informações > Executar assim mesmo**) e `rpm -i` recusa o pacote; use `dnf`.
 
